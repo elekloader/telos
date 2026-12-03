@@ -358,6 +358,219 @@ def test_the_hints_name_the_command():
         sys.argv[0] = argv0
 
 
+# ---- the Analog Rytm MKII: its Drive Loader answers TELOS on /mods (elekloader's drive-loader-ar2 TELOS.md)
+
+RYTM = 'analog-rytm-mk2'
+
+
+class FakeRytm:
+    """The Rytm Drive Loader's side (mods/drive-loader-ar2/telos.c), rule for rule where the client can
+    tell: a flat list of /mods' files, a same-name upload over the file where it is (no EXISTS), END with
+    `on` (or for a file in /mods/active) running SET on, SET refused S_NO_FIT by the page's check (here:
+    any name in `misfit`), DELETE refused S_IN_USE for a file in /mods/active or running, FORMAT refused
+    S_RUNNING while anything runs. The unit run (T574) checked the real one."""
+
+    def __init__(self, largest=200):
+        self.files, self.active, self.running = {}, [], set()
+        self.misfit, self.needs = {}, {}             # name -> (code, arg, detail); name -> the name it requires
+        self.largest, self.up, self.replies, self.log = largest, None, [], []
+
+    def send(self, raw):
+        cmd, seq, body = raw[4], raw[5], telos.unpack7(raw[6:-1])
+        self.log.append(cmd)
+        st, out = self.do(cmd, body)
+        self.replies.append(telos.HDR + bytes((cmd | 0x40, seq)) + telos.pack7(bytes((st,)) + out) + b'\xf7')
+
+    def receive(self, timeout):
+        return self.replies.pop(0) if self.replies else None
+
+    def _set(self, name, on):
+        want = [n for n in self.active if n != name] + ([name] if on else [])
+        for n in want:
+            if n in self.misfit:
+                code, arg, detail = self.misfit[n]
+                return 12, struct.pack('>BBH', code, 0, arg) + detail.encode().ljust(32, b'\0')
+            if self.needs.get(n) and self.needs[n] not in want:
+                return 12, struct.pack('>BBH', 10, 0, 0) + self.needs[n].encode().ljust(32, b'\0')
+        self.active = want
+        return 0, b''
+
+    def do(self, cmd, b):
+        names = sorted(self.files)
+        if cmd == telos.C_INFO:
+            return 0, struct.pack('>BBHHIII', 1, 1, len(names), 256, self.largest, self.largest, self.largest) \
+                + b'0.5'.ljust(8, b'\0')
+        if cmd == telos.C_ENTRY:
+            if b[0] >= len(names):
+                return 10, b''
+            n = names[b[0]]
+            on = n in self.active
+            data = self.files[n]
+            return 0, struct.pack('>BBBBII', int(on), 1 if n in self.running else 0, 0, 0, len(data),
+                                  zlib.crc32(data) if on else 0) \
+                + n.encode().ljust(32, b'\0') + n[:-7][:15].encode().ljust(16, b'\0')
+        if cmd == telos.C_BEGIN:
+            size, crc, on = struct.unpack_from('>IIB', b)
+            if size > self.largest * 512:
+                return 6, b''
+            self.up = {'name': telos._cstr(b[9:41]), 'on': bool(on), 'crc': crc, 'size': size, 'data': b''}
+            return 0, b''
+        if cmd == telos.C_DATA:
+            if not self.up:
+                return 11, b''
+            self.up['data'] += b[4:]
+            return 0, struct.pack('>I', len(self.up['data']))
+        if cmd == telos.C_END:
+            u, self.up = self.up, None
+            if not u:
+                return 11, b''
+            if zlib.crc32(u['data']) != u['crc']:
+                return 8, b''
+            self.files[u['name']] = u['data']                      # over the old one, where it is
+            if u['on'] or u['name'] in self.active:
+                return self._set(u['name'], True)
+            return 0, b''
+        if cmd in (telos.C_SET, telos.C_DELETE):
+            name = telos._cstr(b[1:33] if cmd == telos.C_SET else b[:32])
+            if name not in self.files:
+                return 10, b''
+            if cmd == telos.C_SET:
+                return self._set(name, bool(b[0]))
+            if name in self.active or name in self.running:
+                return 13, b''
+            del self.files[name]
+            return 0, b''
+        if cmd == telos.C_FORMAT:
+            if self.running:
+                return 14, b''
+            self.files, self.active = {}, []
+            return 0, b''
+        if cmd == telos.C_RESTART:
+            self.running = set(self.active)
+            return 0, b''
+        if cmd == telos.C_ABORT:
+            if not self.up:
+                return 11, b''
+            self.up = None
+            return 0, b''
+        return 2, b''
+
+
+def _rytm(port, cmd, **kw):
+    return _unit(port, cmd, device=RYTM, **kw)
+
+
+def _quiet(fn, *a, **kw):
+    text = io.StringIO()
+    with contextlib.redirect_stdout(text):
+        r = fn(*a, **kw)
+    return r, text.getvalue()
+
+
+def test_the_rytm_over_sysex():
+    """add, list, on/off, remove and restart on the Rytm's /mods: a re-send goes over the file (no DELETE)."""
+    with tempfile.TemporaryDirectory() as d:
+        unit = FakeRytm()
+        hello, big = _mod(d, 'hello.elemod', device=RYTM), _mod(d, 'solo.elemod', device=RYTM, pad=3000)
+        assert _quiet(_rytm, unit, 'add', mods=[hello, big])[0] == 0
+        assert unit.active == ['hello.elemod', 'solo.elemod'] and telos.C_FORMAT not in unit.log
+        assert unit.files['solo.elemod'] == open(big, 'rb').read()
+        unit.log = []
+        big2 = _mod(d, 'solo.elemod', device=RYTM, pad=4000)
+        r, out = _quiet(_rytm, unit, 'add', mods=[big2])
+        assert r == 0 and telos.C_DELETE not in unit.log, unit.log            # no removal before the add
+        assert unit.files['solo.elemod'] == open(big2, 'rb').read()
+        assert 'unit restart --device analog-rytm-mk2' in out
+        r, out = _quiet(_rytm, unit, 'list')
+        assert 'uploads up to 100 KB' in out and 'ON  hello.elemod' in out, out
+        assert _quiet(_rytm, unit, 'off', name='hello.elemod')[0] == 0 and unit.active == ['solo.elemod']
+        assert _quiet(_rytm, unit, 'remove', name='hello.elemod')[0] == 0 and 'hello.elemod' not in unit.files
+        assert _quiet(_rytm, unit, 'restart')[0] == 0 and unit.running == {'solo.elemod'}
+
+
+def test_the_rytm_refusals():
+    """SET's S_NO_FIT names the refusal, DELETE's S_IN_USE and FORMAT's S_RUNNING say what to do."""
+    with tempfile.TemporaryDirectory() as d:
+        unit = FakeRytm()
+        unit.misfit['pfill.elemod'] = (33, 64, '')
+        try:
+            _quiet(_rytm, unit, 'add', mods=[_mod(d, 'pfill.elemod', device=RYTM)])
+            raise AssertionError('a refused SET on went unnoticed')
+        except ModError as e:
+            assert 'left off' in str(e) and 'pfill.elemod' in str(e)
+        assert 'pfill.elemod' in unit.files and unit.active == []          # saved, not on
+        u = telos.Unit(unit, device_key=RYTM)
+        try:
+            u.set('pfill.elemod', True)
+            raise AssertionError('S_NO_FIT went unnoticed')
+        except telos.UnitRefused as e:
+            assert e.status == telos.S_NO_FIT and 'E33 payloads 64' in str(e) and 'payload table' in str(e)
+        assert _quiet(_rytm, unit, 'add', mods=[_mod(d, 'hello.elemod', device=RYTM)])[0] == 0
+        try:
+            u.remove('hello.elemod')
+            raise AssertionError('removed a file in /mods/active')
+        except telos.UnitRefused as e:
+            assert e.status == telos.S_IN_USE and 'switch it off first' in str(e)
+        u.restart()
+        try:
+            u.format()
+            raise AssertionError('formatted with mods running')
+        except telos.UnitRefused as e:
+            assert e.status == telos.S_RUNNING and 'restart, then format' in str(e)
+
+
+def test_the_rytm_upload_must_fit_the_stage():
+    """A file over INFO's largest upload is refused before anything is sent."""
+    with tempfile.TemporaryDirectory() as d:
+        unit = FakeRytm(largest=2)
+        try:
+            mods = [_mod(d, 'a.elemod', device=RYTM), _mod(d, 'b.elemod', device=RYTM, pad=5000)]
+            _quiet(_rytm, unit, 'add', mods=mods)
+            raise AssertionError('sent a file over the stage')
+        except ModError as e:
+            assert 'b.elemod is 5 KB' in str(e) and 'nothing was sent' in str(e)
+        assert unit.files == {} and unit.log == [telos.C_INFO]
+
+
+def test_the_rytm_clear():
+    """clear switches everything off first (a required mod after the one needing it), then removes; a
+    running file stays until a restart."""
+    with tempfile.TemporaryDirectory() as d:
+        unit = FakeRytm()
+        mods = [_mod(d, n, device=RYTM) for n in ('a-base.elemod', 'b-uses.elemod', 'c.elemod')]
+        assert _quiet(_rytm, unit, 'add', mods=mods)[0] == 0
+        unit.needs['b-uses.elemod'] = 'a-base.elemod'
+        unit.running = {'c.elemod'}
+        try:
+            _quiet(_rytm, unit, 'clear')
+            raise AssertionError('a running file went unnoticed')
+        except ModError as e:
+            assert 'restart, then clear again (c.elemod)' in str(e), e
+        assert unit.active == [] and list(unit.files) == ['c.elemod']
+        unit.running = set()
+        assert _quiet(_rytm, unit, 'clear')[0] == 0 and unit.files == {}
+
+
+def test_the_rytm_has_no_card():
+    with tempfile.TemporaryDirectory() as d:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            assert telos.main([_card(d), '--device', RYTM, 'list']) == 1
+        assert "+Drive's /mods: use unit" in err.getvalue()
+    assert telos.PORT[RYTM] == 'Rytm'
+
+
+def test_the_statuses_match_upload_c():
+    """upload.c's status list is the shared one: the Rytm's three new ones are in it, in telos.py's order."""
+    text = open(os.path.join(ROOT, 'upload.c')).read()
+    names = re.search(r'enum \{ (S_OK,[^}]*)\}', text).group(1)
+    names = [n.strip() for n in names.replace('\n', ' ').split(',') if n.strip()]
+    for k, n in ((telos.S_BUSY, 'S_BUSY'), (telos.S_NO_FIT, 'S_NO_FIT'), (telos.S_IN_USE, 'S_IN_USE'),
+                 (telos.S_RUNNING, 'S_RUNNING')):
+        assert names.index(n) == k, (n, names)
+    assert set(telos.STATUS) == set(range(1, len(names)))
+
+
 def test_the_pack7_groups():
     for data in (b'', b'\x80', bytes(range(256)) * 3):
         p = telos.pack7(data)

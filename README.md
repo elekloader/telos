@@ -51,6 +51,15 @@ restarted into, run, and switched off and on again from the unit.
    same commands with a card image in place of `unit` (an emulator's `plusdrive.img`) write the
    store into the image.
 
+   **Analog Rytm MKII** (coming in 0.5): `telos unit --device analog-rytm-mk2 ...` (port `Rytm` by
+   default) drives the Rytm's Drive Loader 0.13 or newer, which answers the same SysEx on the
+   +Drive's `/mods` (elekloader's `mods/drive-loader-ar2/TELOS.md`). The list is every `.elemod`
+   below `/mods`, flat; `add` puts a new file in `/mods/transfers` and a re-sent one over the old
+   where it is, so nothing is removed first, and a file must fit the unit's upload stage (`info`).
+   The unit refuses `on` when the build would not load with it (status 12, with the refusal code,
+   e.g. `E33 payloads 64`), `remove` for a file in the build or running (13), and `format` while
+   +Drive mods run (14). `clear` switches everything off, then removes what it can. No card image.
+
 ### Install the sender
 
 The sender is `tools/telos.py`, one file that needs no elekloader. Any of these:
