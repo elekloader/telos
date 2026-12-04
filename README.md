@@ -16,8 +16,8 @@ firmware, and is meant for every device elekloader supports.
 | Digitakt mk1 (OS 1.53, 1.54) | 0.4 | runs in digiemu's emulator only; needs elekloader core 4.5 or newer; in [`digitakt/`](digitakt/mod.json) |
 | Digitakt II (OS 1.17) | 0.4 | runs in ElekLabs digikit's emulator; [digitakt2/README.md](digitakt2/README.md) |
 | Digitone II (OS 1.12) | 0.4 | runs in ElekLabs digikit's emulator; [digitone2/README.md](digitone2/README.md) |
-| Analog Four MKII (OS 1.56) | 0.4 | coming in 0.4; runs in elkbench's emulator, and its Drive Loader 0.3 on a unit; needs elekloader core-a4mk2 0.12 or newer; the A4 Drive Loader under TELOS's name, in [`a4mk2/`](a4mk2/README.md) |
-| Analog Rytm MKII (OS 1.74) | 0.4 | coming in 0.4; runs in elkbench's emulator, and its Drive Loader 0.15 on a unit; needs elekloader core-ar2 0.24 or newer; the Rytm Drive Loader under TELOS's name, in [`ar2/`](ar2/README.md) |
+| Analog Four MKII (OS 1.56) | 0.4 | runs on a unit (OS 1.56), with the Drive Loader 0.3 vendored; needs elekloader core-a4mk2 0.12 or newer; `tools/telos.py` and elekloader's TELOS web view drive it; release file `telos-0.4-a4mk2-1.56.elemod`; the A4 Drive Loader under TELOS's name, in [`a4mk2/`](a4mk2/README.md) |
+| Analog Rytm MKII (OS 1.74) | 0.4 | runs on a unit (OS 1.74), with the Drive Loader 0.15 vendored; needs elekloader core-ar2 0.24 or newer; `tools/telos.py` and elekloader's TELOS web view drive it; release file `telos-0.4-ar2-1.74.elemod`; the Rytm Drive Loader under TELOS's name, in [`ar2/`](ar2/README.md) |
 | Model:Cycles, Model:Samples (OS 1.13) | 0.4 | runs in digiemu's emulator only; needs elekloader core-mc / core-ms 0.4 or newer; [models/README.md](models/README.md) |
 | Analog Rytm MKI, Analog Four MKI | | planned |
 
@@ -52,7 +52,7 @@ restarted into, run, and switched off and on again from the unit.
    same commands with a card image in place of `unit` (an emulator's `plusdrive.img`) write the
    store into the image.
 
-   **Analog Rytm MKII** (coming in 0.4): `telos unit --device analog-rytm-mk2 ...` (port `Rytm` by
+   **Analog Rytm MKII**: `telos unit --device analog-rytm-mk2 ...` (port `Rytm` by
    default) drives the Rytm's Drive Loader 0.13 or newer, which answers the same SysEx on the
    +Drive's `/mods` (elekloader's `mods/drive-loader-ar2/TELOS.md`). The list is every `.elemod`
    below `/mods`, flat; `add` puts a new file in `/mods/transfers` and a re-sent one over the old
@@ -63,7 +63,7 @@ restarted into, run, and switched off and on again from the unit.
    CRC only for a file that is on, as the unit gives `/mods/active`'s; an off file shows `crc -`.
    No card image.
 
-   **Analog Four MKII** (coming in 0.4): `telos unit --device analog-four-mk2 ...` (port `Analog Four`
+   **Analog Four MKII**: `telos unit --device analog-four-mk2 ...` (port `Analog Four`
    by default) drives the A4's Drive Loader 0.3 or newer the same way (elekloader's
    `mods/drive-loader-a4mk2/TELOS.md`), over the loader's own store on the +Drive: `info` gives that
    store's free space and largest free run, and a file must fit the largest run. A re-sent file is

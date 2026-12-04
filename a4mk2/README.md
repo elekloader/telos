@@ -1,9 +1,9 @@
 # TELOS (Analog Four MKII)
 
 Mods kept on the Analog Four MKII itself, for OS 1.56 with elekloader's core-a4mk2 0.12 or newer. Version
-0.4, coming in TELOS 0.4. The Drive Loader it vendors (0.3) passed elkbench's
-emulator gate and ran on a unit; this folder's own build (`row.s` and `mod.json` around it) passed the
-emulator gate under TELOS's name.
+0.4, in TELOS 0.4 (release file `telos-0.4-a4mk2-1.56.elemod`). It runs on a unit, with the Drive Loader
+0.3 vendored; this folder's own build (`row.s` and `mod.json` around it) passed elkbench's emulator gate
+under TELOS's name before it ran on a unit.
 
 TELOS on the A4 is elekloader's A4 Drive Loader (`mods/drive-loader-a4mk2`, in
 [`vendor/drive-loader-a4mk2`](../vendor/drive-loader-a4mk2/README.md)) under TELOS's name. Only the
