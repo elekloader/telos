@@ -105,10 +105,11 @@ def test_refusals():
     with tempfile.TemporaryDirectory() as d:
         card = _card(d)
         assert telos.main([card, 'add', _mod(d, 'dt.elemod', device='digitakt-mk1')]) == 1
-        assert telos.main([card, 'add', _mod(d, 'x' * 30 + '.elemod')]) == 1     # name past 31 bytes
         big = _mod(d, 'big.elemod', pad=(telos.Card(card).sectors - telos.DATA) * 512)
         assert telos.main([card, 'add', big]) == 1                              # past 2 MB
         assert telos.Card(card).read() == (0, [])
+        assert telos.main([card, 'add', _mod(d, 'x' * 30 + '.elemod')]) == 0     # a long name: cut, with its tag
+        assert [e['name'] for e in telos.Card(card).read()[1]] == [telos.store_name('x' * 30 + '.elemod')]
         try:
             telos.Card(card, 'octatrack')
             raise AssertionError('the Octatrack has no TELOS store here')
@@ -337,6 +338,25 @@ def test_a_failed_replace_says_the_old_copy_is_gone():
             raise AssertionError('a refused BEGIN went unnoticed')
         except ModError as e:
             assert 'removed first' not in str(e)
+
+
+def test_a_long_or_modwerk_name_gets_a_store_name():
+    """The store keeps 31 bytes of name: a longer one loses "-experimental", then "-os<version>", then is cut with a
+    CRC tag; .modwerk is stored as .elemod (the loaders list .elemod)."""
+    sn = telos.store_name
+    assert sn('hello.elemod') == 'hello.elemod'
+    assert sn('kitbank-0.2.0.modwerk') == 'kitbank-0.2.0.elemod'
+    assert sn('cc-recall-0.1.0-experimental-os1.54.elemod') == 'cc-recall-0.1.0-os1.54.elemod'
+    assert sn('midi-expression-0.13.0-experimental-os1.54.elemod') == 'midi-expression-0.13.0.elemod'
+    long = 'quick-velocity-aftertouch-assign-0.8.0-experimental-os1.74.elemod'
+    tag = '-%04x' % (zlib.crc32(long.encode()) & 0xFFFF)
+    assert sn(long) == 'quick-velocity-afte' + tag + '.elemod' and len(sn(long)) == 31
+    assert sn(long) != sn(long.replace('0.8.0', '0.8.1'))       # two long names never meet
+    assert sn(long, 127) == long                                  # a store with room keeps it whole
+    assert all(len(sn(x).encode()) <= 31 for x in (long, 'a' * 80 + '.modwerk', 'é' * 40 + '.elemod'))
+    with tempfile.TemporaryDirectory() as d:                     # mod_entry sends it under that name
+        p = _mod(d, 'cc-recall-0.1.0-experimental-os1.54.elemod')
+        assert telos.mod_entry(p, telos._Dev('digitone-mk1'))['name'] == 'cc-recall-0.1.0-os1.54.elemod'
 
 
 def test_the_hints_name_the_command():

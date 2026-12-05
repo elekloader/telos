@@ -185,6 +185,25 @@ class Card:
         return self._read(ARMED, 4) == b'ARMD'
 
 
+def store_name(name, name_max=31):
+    """A file's name in the store: its own, with .modwerk (Modwerk's name for the format) as .elemod, the ending the
+    loaders list. A name too long for the store loses "-experimental", then its "-os<version>" tag (the unit is that
+    OS), then is cut, with 4 hex digits of the whole name's CRC-32 so two long names never meet."""
+    stem, ext = os.path.splitext(name)
+    if ext.lower() == '.modwerk':
+        ext = '.elemod'
+    fits = lambda s: len((s + ext).encode()) <= name_max
+    if fits(stem):
+        return stem + ext
+    for cut in (lambda s: s.replace('-experimental', ''), lambda s: re.sub(r'-os[0-9][0-9A-Za-z.]*$', '', s)):
+        stem = cut(stem)
+        if fits(stem):
+            return stem + ext
+    tag = '-%04x' % (zlib.crc32(name.encode()) & 0xFFFF)
+    room = name_max - len((tag + ext).encode())
+    return stem.encode()[:room].decode('utf-8', 'ignore').rstrip('-._') + tag + ext
+
+
 def mod_entry(path, dev, on=True, name_max=31):
     data = open(path, 'rb').read()
     try:
@@ -196,9 +215,7 @@ def mod_entry(path, dev, on=True, name_max=31):
     key = (m.get('target') or {}).get('device') or m.get('device')
     if key != dev.key:
         raise ModError('%s: made for %s, not %s' % (path, key, dev.key))
-    name = os.path.basename(path)
-    if len(name.encode()) > name_max:
-        raise ModError('%s: the file name takes %d bytes at most' % (name, name_max))
+    name = store_name(os.path.basename(path), name_max)
     title = (m.get('title') or m.get('id') or name).upper()
     for cut in (' (', ':'):
         title = title.split(cut)[0]

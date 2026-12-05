@@ -48,7 +48,9 @@ restarted into, run, and switched off and on again from the unit.
    same name; `--off` sends a mod switched off. `list`, `on NAME`, `off NAME`, `remove NAME`,
    `clear`, `info` and `format` do the rest, and `--port` picks a MIDI port by part of its name
    (default `Digitone`), a unit's own port ("Elektron ...") before an emulator's or a virtual one
-   named like it. The files go as published: the unit links them against its own OS. The
+   named like it. The files go as published: the unit links them against its own OS. Modwerk's
+   `.modwerk` files go as `.elemod`, and a name past the store's 31 bytes is shortened (without
+   `-experimental`, then `-os<version>`, then cut with a short tag): `list` shows it. The
    same commands with a card image in place of `unit` (an emulator's `plusdrive.img`) write the
    store into the image.
 
