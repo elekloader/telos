@@ -13,7 +13,7 @@ firmware, and is meant for every device elekloader supports.
 |---|---|---|
 | Digitone mk1 and Digitone Keys (OS 1.43, 1.44) | 0.4 | runs on a unit (OS 1.44); OS 1.43 in digiemu's emulator only |
 | Octatrack MKI and MKII (OS 1.40C) | 0.4 | runs in octabam's emulator only; in [`octatrack/`](octatrack/README.md) |
-| Digitakt mk1 (OS 1.53, 1.54) | 0.4 | runs in digiemu's emulator only; needs elekloader core 4.5 or newer; in [`digitakt/`](digitakt/mod.json) |
+| Digitakt mk1 (OS 1.53, 1.54) | 0.4.2 | runs in digiemu's emulator only; needs elekloader core 4.5 or newer, and machine-pages 1.12 for machine mods from the store; in [`digitakt/`](digitakt/mod.json) |
 | Digitakt II (OS 1.17) | 0.4 | runs in ElekLabs digikit's emulator; [digitakt2/README.md](digitakt2/README.md) |
 | Digitone II (OS 1.12) | 0.4 | runs in ElekLabs digikit's emulator; [digitone2/README.md](digitone2/README.md) |
 | Analog Four MKII (OS 1.56) | 0.4 | runs on a unit (OS 1.56), with the Drive Loader 0.3 vendored; needs elekloader core-a4mk2 0.12 or newer; `tools/telos.py` and elekloader's TELOS web view drive it; release file `telos-0.4-a4mk2-1.56.elemod`; the A4 Drive Loader under TELOS's name, in [`a4mk2/`](a4mk2/README.md) |
