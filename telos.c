@@ -20,6 +20,9 @@
 extern char core_desc[];
 void dl_flush(void);
 extern void core_param_install(void) __attribute__((weak));   /* core-dn1 5.4; 0 on older cores */
+#ifdef TELOS_DT1
+extern void (*const mp_rescan_hook)(void) __attribute__((weak));   /* machine-pages 1.12, if flashed */
+#endif
 
 #if defined(TELOS_MODELS)
 /* The Models: the scratch is 1.5 MB below core's area, used only during the link, at ev_fs_ready, before any
@@ -508,6 +511,9 @@ static void boot(void)
                                           * would resolve to core_zero, which is not 0, and be called */
     if (core_param_install)              /* core-dn1 5.4: the linked mods' parameter slots */
         core_param_install();
+#else
+    if (&mp_rescan_hook && mp_rescan_hook)   /* machine-pages 1.12: it read core_machines before the */
+        mp_rescan_hook();                    /* link; absent, the weak import reads core_zero's 0 */
 #endif
     for (i = 0; i < dl_inits_n; i++)
         if (dl_inits[i])

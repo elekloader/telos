@@ -119,6 +119,7 @@
  ],
  "weak": [
   "core_stock_info",
-  "core_tasks"
+  "core_tasks",
+  "mp_rescan_hook"
  ]
 }
