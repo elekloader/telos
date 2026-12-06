@@ -129,6 +129,12 @@ only in tables that take more. core-dn1's tables get 16 spare entries each in a 
 core reads once at boot (`core_params`) takes the entry but core never reads it, so a mod's parameter
 slots do not show yet. [examples/hello](examples/hello) is the smallest one.
 
+**Digitakt mk1 machine mods** (an SRC machine with its own page, such as NO INPUT) need elekloader's
+machine-pages flashed with TELOS, 1.12 or newer: machine-pages reads the machine list before TELOS
+links, and from 1.12 TELOS has it read the list again after the link. With an older machine-pages the
+machine is in the menu but gets SLICE's page, and its own knobs read 0; without machine-pages the mod
+shows `E15 ev_render_voices`.
+
 ## The store
 
 2 MB of the +Drive's raw sectors, from sector 0x380000 (`telos.h`, and `STORE` in `tools/telos.py`). No
