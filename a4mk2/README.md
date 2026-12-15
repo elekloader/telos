@@ -1,9 +1,9 @@
 # TELOS (Analog Four MKII)
 
-Mods kept on the Analog Four MKII itself, for OS 1.56 with elekloader's core-a4mk2 0.12 or newer. Version
-0.4, in TELOS 0.4 (release file `telos-0.4-a4mk2-1.56.elemod`). It runs on a unit, with the Drive Loader
-0.3 vendored; this folder's own build (`row.s` and `mod.json` around it) passed elkbench's emulator gate
-under TELOS's name before it ran on a unit.
+Mods kept on the Analog Four MKII itself, for OS 1.56 with elekloader's core-a4mk2 0.15 or newer. Version
+0.5, in TELOS 0.5 (release file `telos-0.5-a4mk2-1.56.elemod`), with the Drive Loader 0.8 vendored. TELOS
+0.4 (the Drive Loader 0.3) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.5 has
+not yet run on a unit under TELOS's name.
 
 TELOS on the A4 is elekloader's A4 Drive Loader (`mods/drive-loader-a4mk2`, in
 [`vendor/drive-loader-a4mk2`](../vendor/drive-loader-a4mk2/README.md)) under TELOS's name. Only the
@@ -14,7 +14,7 @@ the boot link, per-project state and the MODS page are the loader's, unchanged.
 ## Install
 
 Build your OS with TELOS in elekloader, as any mod: this folder (with `vendor/` beside it) and
-core-a4mk2 0.12 with your stock OS file, then flash it as any OS update. Back up your projects first;
+core-a4mk2 0.15 or newer with your stock OS file, then flash it as any OS update. Back up your projects first;
 the stock OS file puts the unit back. **It is `drive-loader` to the linker.** The module's id is `drive-loader`
 (its title stays TELOS), so +Drive mods that require `drive-loader` load under TELOS with no change,
 and a build has TELOS or the Drive Loader, never both: same id, same claimed names
@@ -35,13 +35,19 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
   PROJECT MODS (or LOAD PROJECT MOD DATA) AND RESTART? in stock's confirm window: YES makes them live
   and restarts, NO keeps the running mods and leaves the project's saved mod data alone (elekloader's
   `mods/drive-loader-a4mk2/PROJECTS.md`).
+- **Mod storage.** A mod sent to TELOS keeps its storage as it would flashed (the Drive Loader 0.5
+  to 0.7): fields inline or in the project's extension (`"inline"` true, false or `"prefer"`), arrays
+  and byte blobs, perf and step fields, cold blobs (`"cold": true`, needs core-a4mk2 0.15)
+  and a field's `"offset"`. A mod that asks an id pool (`"pool_ids"`, such as a SMPL machine) gets its ids as a flashed
+  mod does (the Drive Loader 0.8). So a mod with a cold blob or a machine id can be sent to TELOS
+  rather than built into the OS.
 - **When.** At core-a4mk2's `ev_boot_drive`, once the +Drive is readable and before the project load.
   The mods chosen in `/mods/active` are linked into the +Drive mods' area.
 - **Skipping.** Hold [NO] at power-on to skip the mods once. A start that didn't get 10 s in skips them
   once on the next start.
 - **The store.** Sectors 0x3000..0x7a000 of the +Drive, which stock never addresses: a directory in two
   copies and each file one run of sectors. Each mod is stored once in the hidden library `/mods/.lib`;
-  folders hold pointers to it. FORMAT +DRIVE empties it.
+  folders hold pointers to it. FORMAT +DRIVE leaves it alone; TELOS's FORMAT empties it.
 
 ## How it differs from TELOS on the Digitone mk1
 
