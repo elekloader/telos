@@ -1,8 +1,8 @@
 # TELOS (Analog Rytm MKII)
 
 Mods kept on the Analog Rytm MKII itself, for OS 1.74 with elekloader's core-ar2 0.29 or newer. Version
-0.5, in TELOS 0.5 (release file `telos-0.5-ar2-1.74.elemod`), with the Drive Loader 0.20 vendored. TELOS
-0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.5 has
+0.6, in TELOS 0.6 (release file `telos-0.6-ar2-1.74.elemod`), with the Drive Loader 0.21 vendored. TELOS
+0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.6 has
 not yet run on a unit under TELOS's name.
 
 TELOS on the Rytm is elekloader's Drive Loader (`mods/drive-loader-ar2`, in
@@ -21,12 +21,14 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
 
 ## Using it
 
-- **Sending mods.** `tools/telos.py --device analog-rytm-mk2` and TELOS's web view send, list, switch
-  and remove mods over TELOS's SysEx, as on the other boxes; the Rytm maps it onto the +Drive's `/mods`
-  (an upload goes to the library with a pointer in `/mods/transfers`). The unit's Data root still lists
-  `/mods`, so Elektron Transfer, Elektroid and `elekloader mods` work too.
+- **Sending mods.** `tools/telos.py --device analog-rytm-mk2`, TELOS's web view and `elekloader mods`
+  send, list, read, switch and remove mods over TELOS's SysEx, as on the other boxes; the Rytm maps it
+  onto `/mods`, the loader's own store in raw eMMC sectors beside the +Drive (an upload goes to the
+  library with a pointer in `/mods/transfers`). That is the only way in from a computer: the unit's
+  Data root has no `/mods`, so Elektron Transfer and Elektroid neither see nor hold it. The first
+  boot of 0.6 moves an older TELOS's +Drive `/mods` into the store.
 - **On the unit.** SETTINGS > GLOBAL, then MODS (TELOS), the last row, with TELOS's gear. It opens the
-  Drive Loader's MODS page: a +Drive file browser (MOVE moves a mod's pointer between folders) and the
+  Drive Loader's MODS page: a file browser of `/mods` (MOVE moves a mod's pointer between folders) and the
   build list with the other boxes' words (ON, +ON, -OFF, OFF, E<n>), a `*` for a mod with saved data,
   and APPLY & RESTART, which reboots into a changed build keeping the working project; as in
   elekloader's `mods/drive-loader-ar2/PAGE.md`.
@@ -50,8 +52,8 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
 
 | | Digitone mk1 | Analog Rytm MKII |
 |---|---|---|
-| Transfer | TELOS's SysEx (`tools/telos.py`) | TELOS's SysEx on `/mods`, and the unit's Data router |
-| Store | 2 MB from sector 0x380000, 63 files | the +Drive's file system: the library `/mods/.lib`, folders of pointers |
+| Transfer | TELOS's SysEx (`tools/telos.py`) | TELOS's SysEx on `/mods`, the only way in |
+| Store | 2 MB from sector 0x380000, 63 files | raw eMMC from byte 0x00608000 (the Drive Loader's STORE.md): the library `/mods/.lib`, folders of pointers |
 | Page | one row per mod, APPLY & RESTART | the Drive Loader's browser and build list, the same state words, APPLY & RESTART |
 | SETTINGS row | MODS (TELOS), gear | MODS (TELOS), the same gear |
 | Projects keep their mods | yes | yes, and each project's own +Drive storage layout |

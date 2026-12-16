@@ -3,6 +3,7 @@
 card image (an emulator's plusdrive.img), in the layout telos.h describes.
 
     python tools/telos.py unit [--device KEY] [--port NAME] info|list|add|on|off|remove|clear|format|restart
+    python tools/telos.py unit --device analog-rytm-mk2|analog-four-mk2 get NAME [--out FILE] | status
     python tools/telos.py CARD list
     python tools/telos.py CARD add MOD.elemod [MOD.elemod ...] [--off]
     python tools/telos.py CARD on NAME | off NAME | remove NAME
@@ -24,7 +25,9 @@ in /mods/active or in use is not removed; and FORMAT is refused while +Drive mod
 MKII (--device analog-four-mk2, its Drive Loader 0.3 or newer: elekloader's mods/drive-loader-a4mk2/TELOS.md)
 works the same way over its own store on the +Drive, so INFO's free space and largest run are the
 store's, and an upload needs a free run that long even when it replaces a file (the old one is freed
-only once the new one is in).
+only once the new one is in). From the Rytm's Drive Loader 0.21 (its store in raw eMMC, off the +Drive)
+and the A4's 0.9, INFO's protocol is 2 and READ gives a file by name (`get`, `status`): the loaders have
+no Data router /mods any more, so READ is how the computer reads them.
 
 It stands alone: Python 3.8 or newer, and for `unit` on macOS and Linux mido and python-rtmidi
 (`pip install mido python-rtmidi`; on Windows it talks to winmm itself, through ctypes). The few
@@ -539,7 +542,8 @@ class WinmmPort:
 # ---- the unit, over SysEx (mods/telos-dn1/upload.c) -----------------------------------------------
 
 HDR = bytes((0xF0, 0x7D, 0x54, 0x4C))
-C_INFO, C_ENTRY, C_BEGIN, C_DATA, C_END, C_SET, C_DELETE, C_RESTART, C_ABORT, C_FORMAT = range(1, 11)
+C_INFO, C_ENTRY, C_BEGIN, C_DATA, C_END, C_SET, C_DELETE, C_RESTART, C_ABORT, C_FORMAT, C_READ = range(1, 12)
+READ_PROTOCOL = 2   # INFO's protocol from which a Drive Loader answers READ (ar2 0.21, a4mk2 0.9)
 CHUNK = int(os.environ.get('TELOS_CHUNK', '512'))   # bytes a DATA carries (the unit takes up to 512)
 STATUS = {1: 'busy', 2: 'a message it could not read', 3: 'no store yet (format it first)',
           4: 'a file of that name is in the store', 5: 'the store holds %d mods at most' % MAX,
@@ -700,6 +704,19 @@ class Unit:
     def restart(self):
         self.call(C_RESTART)
 
+    def read_file(self, name):
+        """-> a file's bytes by name, over READ (a Drive Loader with INFO protocol 2 or newer): .build,
+        .status, .store, .units, active, or a listed mod. Each reply is u32 total, u32 offset, then up
+        to 512 bytes."""
+        out, total = b'', None
+        while total is None or len(out) < total:
+            b = self.call(C_READ, struct.pack('>I', len(out)) + _name(name, 32))
+            total, off = struct.unpack_from('>II', b)
+            if off != len(out) or (len(b) == 8 and len(out) < total):
+                raise ModError('READ of %s came back at %d of %d, wanted %d' % (name, off, total, len(out)))
+            out += b[8:]
+        return out[:total]
+
 
 def unit_main(args, port=None):
     """`python tools/telos.py unit ...`: the store's commands on a unit, over USB MIDI."""
@@ -785,11 +802,12 @@ def _drive_run(u, inf, args):
     store = u.dev.key in DRIVE_STORE             # INFO's room is a store's (the A4), not one upload stage's
     if args.cmd in ('info', 'list'):
         if store:
-            print('TELOS %s on the unit (+Drive /mods): %d of %d mods, %d KB free (largest run %d KB) of %d KB'
+            print('TELOS %s on the unit (loader store): %d of %d mods, %d KB free (largest run %d KB) of %d KB'
                   % (inf['version'], inf['entries'], inf['most'], inf['free'] // 2, inf['largest'] // 2,
                      inf['sectors'] // 2))
         else:
-            print('TELOS %s on the unit (+Drive /mods): %d of %d mods, uploads up to %d KB' % (
+            print('TELOS %s on the unit (%s): %d of %d mods, uploads up to %d KB' % (
+                '/mods' if inf['protocol'] < READ_PROTOCOL else 'raw eMMC store',
                 inf['version'], inf['entries'], inf['most'], inf['largest'] // 2))
         if args.cmd == 'list':
             for e in u.read():
@@ -802,9 +820,23 @@ def _drive_run(u, inf, args):
                 if e['code'] in HINT:
                     print('      E%d: %s' % (e['code'], HINT[e['code']]))
         return 0
+    if args.cmd in ('get', 'status'):
+        if inf['protocol'] < READ_PROTOCOL:
+            raise ModError('%s needs the Drive Loader\'s READ (TELOS protocol %d; this unit answers %d): '
+                           'flash a newer TELOS' % (args.cmd, READ_PROTOCOL, inf['protocol']))
+        data = u.read_file(args.name if args.cmd == 'get' else '.status')
+        if args.cmd == 'get' and args.out:
+            with open(args.out, 'wb') as f:
+                f.write(data)
+            print('READ %s: %d bytes to %s' % (args.name, len(data), args.out))
+        else:
+            sys.stdout.write(data.decode('latin-1'))
+            if data and not data.endswith(b'\n'):
+                sys.stdout.write('\n')
+        return 0
     if args.cmd == 'format':
         u.format()
-        print('FORMATTED: everything under /mods is gone')
+        print('FORMATTED: everything in the loader\'s /mods is gone')
         return 0
     if args.cmd == 'add':
         mods = [mod_entry(p, u.dev, on=not args.off) for p in args.mods]
@@ -901,10 +933,18 @@ def main(argv=None):
     sub.add_parser('clear')
     for c in ('info', 'restart', 'format'):
         sub.add_parser(c, help='unit only')
+    g = sub.add_parser('get', help='unit only: a file by name over READ (.build, .status, .store, .units, '
+                                   'active or a mod), Rytm and A4 MKII')
+    g.add_argument('name')
+    g.add_argument('--out', help='write it to this file (else print it)')
+    sub.add_parser('status', help='unit only: the last boot\'s .status over READ, Rytm and A4 MKII')
     args = ap.parse_args(argv)
     if args.port is None:
         args.port = PORT.get(args.device, 'Digitone')
     try:
+        if args.cmd in ('get', 'status') and (args.card != 'unit' or args.device not in DRIVE):
+            raise ModError('%s is for a Rytm or A4 MKII unit: %s unit --device analog-rytm-mk2 %s' % (
+                args.cmd, prog(), args.cmd))
         if args.card == 'unit':
             return unit_main(args)
         if os.path.isdir(args.card):

@@ -1,15 +1,17 @@
 {
  "id": "drive-loader",
- "version": "0.5",
+ "version": "0.6",
  "title": "TELOS",
  "category": "Framework",
  "license": "GPL-2.0-or-later",
  "author": "Iced-Cream",
- "description": "Mods kept on the Analog Rytm MKII itself (OS 1.74, core-ar2 0.29 or newer). It is elekloader's Drive Loader (mods/drive-loader-ar2 0.20, vendored) under TELOS's name: .elemod files in the +Drive's /mods folder, each stored once in the hidden library /mods/.lib with the folders holding pointers to it, and at every boot the ones chosen in /mods/active are linked into the +Drive mods' area, with no new firmware. tools/telos.py and TELOS's web view list, send, switch and remove them over USB or DIN MIDI SysEx (INFO, ENTRY, BEGIN, DATA, END, SET, DELETE, RESTART, ABORT, FORMAT, mapped onto /mods); the unit's Data router /mods (Elektron Transfer, Elektroid, elekloader mods) still works. SETTINGS > GLOBAL > MODS (TELOS), with TELOS's gear, opens the MODS page: a +Drive file browser with MOVE, the build list with ON, +ON, -OFF, OFF and E<n>, a * for a mod with saved data, and APPLY & RESTART, which keeps the working project. Each project slot keeps its mods and its own +Drive layout: loading one whose mods or layout aren't the running ones asks LOAD PROJECT MODS AND RESTART?. Hold [NO] at power-on to skip the mods once; a crash guard skips them once after a start that didn't get 10 s in. A mod sent to TELOS keeps its storage as it would flashed: fields inline or in the project's extension (\"inline\" true, false or \"prefer\"), arrays and byte blobs, scene, perf, step and sample fields, cold blobs (\"cold\": true) in the cold area, and a field's \"offset\" placed where it says. Mods that ask an id pool (\"pool_ids\", such as SMPL machines) get their ids as flashed ones do.",
+ "description": "Mods kept on the Analog Rytm MKII itself (OS 1.74, core-ar2 0.29 or newer). It is elekloader's Drive Loader (mods/drive-loader-ar2 0.21, vendored) under TELOS's name: .elemod files in /mods, the loader's own store in raw eMMC sectors beside the +Drive (the first boot moves an older loader's ekFS /mods into it), each stored once in the hidden library /mods/.lib with the folders holding pointers to it, and at every boot the ones chosen in /mods/active are linked into the +Drive mods' area, with no new firmware. tools/telos.py, TELOS's web view and elekloader mods list, read, send, switch and remove them over USB or DIN MIDI SysEx (INFO, ENTRY, BEGIN, DATA, END, SET, DELETE, RESTART, ABORT, FORMAT and READ, mapped onto /mods), the only way in from a computer: there is no Data router /mods, so Elektron Transfer and Elektroid neither see nor hold it. SETTINGS > GLOBAL > MODS (TELOS), with TELOS's gear, opens the MODS page: a file browser of /mods with MOVE, the build list with ON, +ON, -OFF, OFF and E<n>, a * for a mod with saved data, and APPLY & RESTART, which keeps the working project. Each project slot keeps its mods and its own +Drive layout: loading one whose mods or layout aren't the running ones asks LOAD PROJECT MODS AND RESTART?. Hold [NO] at power-on to skip the mods once; a crash guard skips them once after a start that didn't get 10 s in. A mod sent to TELOS keeps its storage as it would flashed: fields inline or in the project's extension (\"inline\" true, false or \"prefer\"), arrays and byte blobs, scene, perf, step and sample fields, cold blobs (\"cold\": true) in the cold area, and a field's \"offset\" placed where it says. Mods that ask an id pool (\"pool_ids\", such as SMPL machines) get their ids as flashed ones do.",
  "device": "analog-rytm-mk2",
  "os": "1.74",
  "sources": [
-  "../vendor/drive-loader-ar2/fs.c",
+  "../vendor/drive-loader-ar2/store.c",
+  "../vendor/drive-loader-ar2/ekfs.c",
+  "../vendor/drive-loader-ar2/migrate.c",
   "../vendor/drive-loader-ar2/route.c",
   "../vendor/drive-loader-ar2/lib.c",
   "../vendor/drive-loader-ar2/route.s",
@@ -30,14 +32,15 @@
   "row.s"
  ],
  "cflags": [
-  "-DDL_TELOS_VERSION=\"0.5\""
+  "-DDL_TELOS_VERSION=\"0.6\""
  ],
  "sites": [
   {
-   "addr": "0x400a005e",
-   "stock": "700113c0419438c8",
-   "op": "jsr",
-   "target": "dl_route_site"
+   "addr": "0x4003204e",
+   "stock": "6306",
+   "op": "bytes",
+   "new": "6006",
+   "kind": "code"
   }
  ],
  "subscribe": [
