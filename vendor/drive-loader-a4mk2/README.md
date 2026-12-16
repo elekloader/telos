@@ -1,10 +1,13 @@
 # The A4 MKII's Drive Loader (vendored)
 
 Every file here is elekloader's `mods/drive-loader-a4mk2/` file of the same name, unchanged, from
-[elekloader/elekloader](https://github.com/elekloader/elekloader) commit `553d3b6` (#466: drive-loader-a4mk2
-0.3 on core-a4mk2 0.12, #465: TELOS's SysEx on `/mods`, the hidden library `/mods/.lib`, and per-project
-mods and storage; GPL-2.0-or-later; the Analog Four MKII's +Drive mods loader, by Iced-Cream), the
-version that passed elkbench's emulator gate and ran on a unit.
+[elekloader/elekloader](https://github.com/elekloader/elekloader) commit `844c35a` (drive-loader-a4mk2
+0.8, #510: id pools for loaded mods; 0.7, #501: a loaded mod's storage "offset"; 0.6, #498: cold blobs
+for loaded mods, with core-a4mk2 0.15; 0.5, #494: extension storage and perf and step fields for loaded
+mods, with core-a4mk2 0.14; 0.4, #477: the data cache pushed by line address; 0.3, #466: TELOS's SysEx
+on `/mods`, the hidden library `/mods/.lib`, and per-project mods and storage; GPL-2.0-or-later; the
+Analog Four MKII's +Drive mods loader, by Iced-Cream). Each of these loader versions ran on a unit
+upstream.
 Its `page.s`, `mod.json` and docs (`README.md`, `LIBRARY.md`, `PAGE.md`, `PROJECTS.md`, `TELOS.md`) are
 not copied: TELOS for the A4 builds these sources with its own `a4mk2/row.s` and `a4mk2/mod.json`. The
 loader's design (the store, the `/mods` route, the boot link, the MODS page, the library, TELOS's SysEx

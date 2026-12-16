@@ -1,9 +1,9 @@
 # TELOS (Analog Rytm MKII)
 
-Mods kept on the Analog Rytm MKII itself, for OS 1.74 with elekloader's core-ar2 0.24 or newer. Version
-0.4, in TELOS 0.4 (release file `telos-0.4-ar2-1.74.elemod`). It runs on a unit, with the Drive Loader
-0.15 vendored; this folder's own build (`row.s` and `mod.json` around it) passed elkbench's emulator gate
-under TELOS's name before it ran on a unit.
+Mods kept on the Analog Rytm MKII itself, for OS 1.74 with elekloader's core-ar2 0.29 or newer. Version
+0.5, in TELOS 0.5 (release file `telos-0.5-ar2-1.74.elemod`), with the Drive Loader 0.20 vendored. TELOS
+0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.5 has
+not yet run on a unit under TELOS's name.
 
 TELOS on the Rytm is elekloader's Drive Loader (`mods/drive-loader-ar2`, in
 [`vendor/drive-loader-ar2`](../vendor/drive-loader-ar2/README.md)) under TELOS's name. Only the
@@ -14,7 +14,7 @@ link, per-project state and the MODS page are the loader's, unchanged.
 ## Install
 
 Build your OS with TELOS in elekloader, as any mod: this folder (with `vendor/` beside it) and
-core-ar2 0.24 with your stock OS file, then flash it as any OS update. Back up your projects first;
+core-ar2 0.29 or newer with your stock OS file, then flash it as any OS update. Back up your projects first;
 the stock OS file puts the unit back. **It is `drive-loader` to the linker.** The module's id is `drive-loader`
 (its title stays TELOS), so +Drive mods that require `drive-loader` load under TELOS with no change,
 and a build has TELOS or the Drive Loader, never both: same id, same claimed name (`data-route:mods`).
@@ -35,6 +35,12 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
   PROJECT MODS AND RESTART? in stock's confirm window: YES makes them live and restarts, NO keeps the
   running mods and leaves the project's saved mod data alone (elekloader's
   `mods/drive-loader-ar2/PROJECTS.md`).
+- **Mod storage.** A mod sent to TELOS keeps its storage as it would flashed (the Drive Loader 0.18
+  and 0.19): fields inline or in the project's extension (`"inline"` true, false or `"prefer"`), arrays
+  and byte blobs, scene, perf, step and sample fields, cold blobs (`"cold": true`, needs core-ar2 0.29)
+  and a field's `"offset"`. A mod that asks an id pool (`"pool_ids"`, such as a SMPL machine) gets its ids as a flashed
+  mod does (the Drive Loader 0.20). So a mod with a cold blob or a machine id can be sent to TELOS
+  rather than built into the OS.
 - **When.** At core-ar2's `ev_boot_drive`, with the +Drive mounted and the working project loaded,
   before audio and the UI start. The mods chosen in `/mods/active` are linked into the +Drive mods' area.
 - **Skipping.** Hold [NO] at power-on to skip the mods once. A start that didn't get 10 s in skips them
