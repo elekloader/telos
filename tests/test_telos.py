@@ -470,7 +470,7 @@ class FakeRytm:
                                                                                                self.files.get(name))
             if data is None:
                 return 10, b''
-            return 0, struct.pack('>II', len(data), off) + data[off:off + 512]
+            return 0, struct.pack('>II', len(data), off) + data[off:off + 384]
         if cmd == telos.C_FORMAT:
             if self.running:
                 return 14, b''
@@ -834,7 +834,7 @@ def test_read_on_a_protocol_2_loader():
         out = os.path.join(d, 'back.elemod')
         r, text = _quiet(_rytm, unit, 'get', name='solo.elemod', out=out)
         assert r == 0 and open(out, 'rb').read() == open(big, 'rb').read()
-        assert unit.log.count(telos.C_READ) == (len(unit.files['solo.elemod']) + 511) // 512
+        assert unit.log.count(telos.C_READ) == (len(unit.files['solo.elemod']) + 383) // 384   # 384 a reply
         r, text = _quiet(_rytm, unit, 'get', name='active', out=None)
         assert r == 0 and text == 'solo.elemod\n'
         r, text = _quiet(_rytm, unit, 'status')

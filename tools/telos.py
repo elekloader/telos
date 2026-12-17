@@ -706,8 +706,8 @@ class Unit:
 
     def read_file(self, name):
         """-> a file's bytes by name, over READ (a Drive Loader with INFO protocol 2 or newer): .build,
-        .status, .store, .units, active, or a listed mod. Each reply is u32 total, u32 offset, then up
-        to 512 bytes."""
+        .status, .store, .units, active, or a listed mod. Each reply is u32 total, u32 offset, then the
+        bytes (384 at most from the loaders; the loop goes by each reply's own length)."""
         out, total = b'', None
         while total is None or len(out) < total:
             b = self.call(C_READ, struct.pack('>I', len(out)) + _name(name, 32))
