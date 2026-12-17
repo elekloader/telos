@@ -16,8 +16,8 @@ firmware, and is meant for every device elekloader supports.
 | Digitakt mk1 (OS 1.53, 1.54) | 0.4.2 | runs in digiemu's emulator only; needs elekloader core 4.5 or newer, and machine-pages 1.12 for machine mods from the store; in [`digitakt/`](digitakt/mod.json) |
 | Digitakt II (OS 1.17) | 0.4 | runs in ElekLabs digikit's emulator; [digitakt2/README.md](digitakt2/README.md) |
 | Digitone II (OS 1.12) | 0.4 | runs in ElekLabs digikit's emulator; [digitone2/README.md](digitone2/README.md) |
-| Analog Four MKII (OS 1.56) | 0.5 | with the Drive Loader 0.8 vendored (mod storage for mods sent to TELOS, cold blobs and id pools included); not yet run on a unit as TELOS 0.5 (0.4, with the Drive Loader 0.3, ran on a unit); needs elekloader core-a4mk2 0.15 or newer; `tools/telos.py` and elekloader's TELOS web view drive it; release file `telos-0.5-a4mk2-1.56.elemod`; the A4 Drive Loader under TELOS's name, in [`a4mk2/`](a4mk2/README.md) |
-| Analog Rytm MKII (OS 1.74) | 0.5 | with the Drive Loader 0.20 vendored (mod storage for mods sent to TELOS, cold blobs and id pools included); not yet run on a unit as TELOS 0.5 (0.4, with the Drive Loader 0.15, ran on a unit); needs elekloader core-ar2 0.29 or newer; `tools/telos.py` and elekloader's TELOS web view drive it; release file `telos-0.5-ar2-1.74.elemod`; the Rytm Drive Loader under TELOS's name, in [`ar2/`](ar2/README.md) |
+| Analog Four MKII (OS 1.56) | 0.6 | with the Drive Loader 0.9 vendored (mod storage for mods sent to TELOS, cold blobs and id pools included), its store in the +Drive's raw sectors, with no Data router `/mods`: TELOS's SysEx, READ included, is the only way in; not yet run on a unit as TELOS 0.6 (0.4, with the Drive Loader 0.3, ran on a unit); needs elekloader core-a4mk2 0.15 or newer; `tools/telos.py`, elekloader's TELOS web view and `elekloader mods` drive it; release file `telos-0.6-a4mk2-1.56.elemod`; the A4 Drive Loader under TELOS's name, in [`a4mk2/`](a4mk2/README.md) |
+| Analog Rytm MKII (OS 1.74) | 0.6 | with the Drive Loader 0.21 vendored (mod storage for mods sent to TELOS, cold blobs and id pools included), its store in raw eMMC, moved off the +Drive's `/mods` at the first boot, with no Data router `/mods`: TELOS's SysEx, READ included, is the only way in; not yet run on a unit as TELOS 0.6 (0.4, with the Drive Loader 0.15, ran on a unit); needs elekloader core-ar2 0.29 or newer; `tools/telos.py`, elekloader's TELOS web view and `elekloader mods` drive it; release file `telos-0.6-ar2-1.74.elemod`; the Rytm Drive Loader under TELOS's name, in [`ar2/`](ar2/README.md) |
 | Model:Cycles, Model:Samples (OS 1.13) | 0.4 | runs in digiemu's emulator only; needs elekloader core-mc / core-ms 0.4 or newer; [models/README.md](models/README.md) |
 | Analog Rytm MKI, Analog Four MKI | | planned |
 
@@ -55,8 +55,9 @@ restarted into, run, and switched off and on again from the unit.
    store into the image.
 
    **Analog Rytm MKII**: `telos unit --device analog-rytm-mk2 ...` (port `Rytm` by
-   default) drives the Rytm's Drive Loader 0.13 or newer, which answers the same SysEx on the
-   +Drive's `/mods` (elekloader's `mods/drive-loader-ar2/TELOS.md`). The list is every `.elemod`
+   default) drives the Rytm's Drive Loader 0.13 or newer, which answers the same SysEx
+   (elekloader's `mods/drive-loader-ar2/TELOS.md`) over its `/mods`, from 0.21 a raw eMMC store
+   that Transfer never sees; from 0.21 READ adds `get NAME` and `status`. The list is every `.elemod`
    below `/mods`, flat; `add` puts a new file in `/mods/transfers` and a re-sent one over the old
    where it is, so nothing is removed first, and a file must fit the unit's upload stage (`info`).
    The unit refuses `on` when the build would not load with it (status 12, with the refusal code,
@@ -67,7 +68,8 @@ restarted into, run, and switched off and on again from the unit.
 
    **Analog Four MKII**: `telos unit --device analog-four-mk2 ...` (port `Analog Four`
    by default) drives the A4's Drive Loader 0.3 or newer the same way (elekloader's
-   `mods/drive-loader-a4mk2/TELOS.md`), over the loader's own store on the +Drive: `info` gives that
+   `mods/drive-loader-a4mk2/TELOS.md`), over the loader's own store in the +Drive's raw sectors
+   (from 0.9 also `get NAME` and `status`): `info` gives that
    store's free space and largest free run, and a file must fit the largest run. A re-sent file is
    written next to the old one, which is freed only once the new one is in, so a replacement needs that
    room too; when the unit has none, `add` stops and says so and never removes anything to make room.

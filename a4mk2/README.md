@@ -1,8 +1,8 @@
 # TELOS (Analog Four MKII)
 
 Mods kept on the Analog Four MKII itself, for OS 1.56 with elekloader's core-a4mk2 0.15 or newer. Version
-0.5, in TELOS 0.5 (release file `telos-0.5-a4mk2-1.56.elemod`), with the Drive Loader 0.8 vendored. TELOS
-0.4 (the Drive Loader 0.3) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.5 has
+0.6, in TELOS 0.6 (release file `telos-0.6-a4mk2-1.56.elemod`), with the Drive Loader 0.9 vendored. TELOS
+0.4 (the Drive Loader 0.3) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.6 has
 not yet run on a unit under TELOS's name.
 
 TELOS on the A4 is elekloader's A4 Drive Loader (`mods/drive-loader-a4mk2`, in
@@ -22,12 +22,12 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
 
 ## Using it
 
-- **Sending mods.** `tools/telos.py --device analog-four-mk2` and TELOS's web view send, list, switch
-  and remove mods over TELOS's SysEx, as on the other boxes, over USB only (the A4 maps it onto
-  `/mods`). The unit's Data root still lists `/mods`, so Elektron Transfer, Elektroid and
-  `elekloader mods` work too; folders go three deep.
+- **Sending mods.** `tools/telos.py --device analog-four-mk2`, TELOS's web view and `elekloader mods`
+  send, list, read, switch and remove mods over TELOS's SysEx, as on the other boxes, over USB only
+  (the A4 maps it onto `/mods`). That is the only way in from a computer: the unit's Data root has no
+  `/mods`, so Elektron Transfer and Elektroid neither see nor hold it.
 - **On the unit.** SETTINGS > GLOBAL, then MODS (TELOS), the last row, with TELOS's gear. It opens the
-  Drive Loader's MODS page: a +Drive file browser (MOVE and MOVE HERE move a mod's pointer between
+  Drive Loader's MODS page: a file browser of `/mods` (MOVE and MOVE HERE move a mod's pointer between
   folders) and the build list (a `*` marks a mod with saved data, and APPLY & RESTART reboots into a
   changed build, keeping the working project), as in elekloader's `mods/drive-loader-a4mk2/PAGE.md`.
 - **Projects keep their mods.** Each project slot keeps its mod list and its own +Drive storage layout
@@ -53,7 +53,7 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
 
 | | Digitone mk1 | Analog Four MKII |
 |---|---|---|
-| Transfer | TELOS's SysEx (`tools/telos.py`) | TELOS's SysEx on `/mods` (USB), and the unit's Data router |
+| Transfer | TELOS's SysEx (`tools/telos.py`) | TELOS's SysEx on `/mods` (USB), the only way in |
 | Store | 2 MB from sector 0x380000, 63 files | sectors 0x3000..0x7a000: the library `/mods/.lib`, folders of pointers, up to 1,024 entries |
 | Page | one row per mod, APPLY & RESTART | the Drive Loader's browser and build list, APPLY & RESTART |
 | SETTINGS row | MODS (TELOS), gear | MODS (TELOS), the same gear |

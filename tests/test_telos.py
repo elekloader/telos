@@ -14,6 +14,8 @@ import sys
 import tempfile
 import zlib
 
+import pytest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -390,7 +392,8 @@ class FakeRytm:
     any name in `misfit`), DELETE refused S_IN_USE for a file in /mods/active or running, FORMAT refused
     S_RUNNING while anything runs. The unit run (T574) checked the real one."""
 
-    def __init__(self, largest=200):
+    def __init__(self, largest=200, protocol=1):
+        self.protocol, self.status = protocol, 'loaded 0\n'
         self.files, self.active, self.running = {}, [], set()
         self.misfit, self.needs = {}, {}             # name -> (code, arg, detail); name -> the name it requires
         self.largest, self.up, self.replies, self.log = largest, None, [], []
@@ -418,7 +421,8 @@ class FakeRytm:
     def do(self, cmd, b):
         names = sorted(self.files)
         if cmd == telos.C_INFO:
-            return 0, struct.pack('>BBHHIII', 1, 1, len(names), 256, self.largest, self.largest, self.largest) \
+            return 0, struct.pack('>BBHHIII', self.protocol, 1, len(names), 256, self.largest, self.largest,
+                                  self.largest) \
                 + b'0.5'.ljust(8, b'\0')
         if cmd == telos.C_ENTRY:
             if b[0] >= len(names):
@@ -460,6 +464,13 @@ class FakeRytm:
                 return 13, b''
             del self.files[name]
             return 0, b''
+        if cmd == telos.C_READ and self.protocol >= 2:            # u32 off, name[32]: u32 total, u32 off, data
+            off, name = struct.unpack_from('>I', b)[0], telos._cstr(b[4:36])
+            data = {'.status': self.status.encode(), 'active': '\n'.join(self.active).encode()}.get(name,
+                                                                                               self.files.get(name))
+            if data is None:
+                return 10, b''
+            return 0, struct.pack('>II', len(data), off) + data[off:off + 384]
         if cmd == telos.C_FORMAT:
             if self.running:
                 return 14, b''
@@ -812,3 +823,23 @@ if __name__ == '__main__':
             failed += 1
     print('%d passed, %d failed' % (ok, failed))
     sys.exit(1 if failed else 0)
+
+
+def test_read_on_a_protocol_2_loader():
+    """get and status over READ (Rytm 0.21, A4 0.9): a file by name in 512-byte replies, refused before."""
+    with tempfile.TemporaryDirectory() as d:
+        unit = FakeRytm(protocol=2)
+        big = _mod(d, 'solo.elemod', device=RYTM, pad=3000)
+        assert _quiet(_rytm, unit, 'add', mods=[big])[0] == 0
+        out = os.path.join(d, 'back.elemod')
+        r, text = _quiet(_rytm, unit, 'get', name='solo.elemod', out=out)
+        assert r == 0 and open(out, 'rb').read() == open(big, 'rb').read()
+        assert unit.log.count(telos.C_READ) == (len(unit.files['solo.elemod']) + 383) // 384   # 384 a reply
+        r, text = _quiet(_rytm, unit, 'get', name='active', out=None)
+        assert r == 0 and text == 'solo.elemod\n'
+        r, text = _quiet(_rytm, unit, 'status')
+        assert r == 0 and text == 'loaded 0\n'
+        with pytest.raises(telos.UnitRefused):
+            _quiet(_rytm, unit, 'get', name='gone.elemod', out=None)
+        with pytest.raises(telos.ModError, match='protocol 2'):
+            _quiet(_rytm, FakeRytm(), 'status')
