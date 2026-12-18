@@ -1,8 +1,8 @@
 # TELOS (Analog Rytm MKII)
 
 Mods kept on the Analog Rytm MKII itself, for OS 1.74 with elekloader's core-ar2 0.29 or newer. Version
-0.6, in TELOS 0.6 (release file `telos-0.6-ar2-1.74.elemod`), with the Drive Loader 0.21 vendored. TELOS
-0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.6 has
+0.7, in TELOS 0.7 (release file `telos-0.7-ar2-1.74.elemod`), with the Drive Loader 0.23 vendored. TELOS
+0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.7 has
 not yet run on a unit under TELOS's name.
 
 TELOS on the Rytm is elekloader's Drive Loader (`mods/drive-loader-ar2`, in
@@ -26,11 +26,11 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
   onto `/mods`, the loader's own store in raw eMMC sectors beside the +Drive (an upload goes to the
   library with a pointer in `/mods/transfers`). That is the only way in from a computer: the unit's
   Data root has no `/mods`, so Elektron Transfer and Elektroid neither see nor hold it. The first
-  boot of 0.6 moves an older TELOS's +Drive `/mods` into the store.
+  boot of 0.6 or later moves an older TELOS's +Drive `/mods` into the store.
 - **On the unit.** SETTINGS > GLOBAL, then MODS (TELOS), the last row, with TELOS's gear. It opens the
   Drive Loader's MODS page: a file browser of `/mods` (MOVE moves a mod's pointer between folders) and the
   build list with the other boxes' words (ON, +ON, -OFF, OFF, E<n>), a `*` for a mod with saved data,
-  and APPLY & RESTART, which reboots into a changed build keeping the working project; as in
+  and APPLY & RESTART, which reboots into a changed build keeping the working project (a save keeps CHECKING n MODS up until it ends, then asks RESTART TO APPLY? when the saved build differs from the running one); as in
   elekloader's `mods/drive-loader-ar2/PAGE.md`.
 - **Projects keep their mods.** Each project slot keeps its mod list and its own +Drive storage layout
   (`/mods/.projects`). Loading a project whose mods or layout aren't the running ones asks LOAD
