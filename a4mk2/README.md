@@ -1,8 +1,8 @@
 # TELOS (Analog Four MKII)
 
 Mods kept on the Analog Four MKII itself, for OS 1.56 with elekloader's core-a4mk2 0.15 or newer. Version
-0.6, in TELOS 0.6 (release file `telos-0.6-a4mk2-1.56.elemod`), with the Drive Loader 0.9 vendored. TELOS
-0.4 (the Drive Loader 0.3) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.6 has
+0.7, in TELOS 0.7 (release file `telos-0.7-a4mk2-1.56.elemod`), with the Drive Loader 0.10 vendored. TELOS
+0.4 (the Drive Loader 0.3) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.7 has
 not yet run on a unit under TELOS's name.
 
 TELOS on the A4 is elekloader's A4 Drive Loader (`mods/drive-loader-a4mk2`, in
@@ -29,7 +29,7 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
 - **On the unit.** SETTINGS > GLOBAL, then MODS (TELOS), the last row, with TELOS's gear. It opens the
   Drive Loader's MODS page: a file browser of `/mods` (MOVE and MOVE HERE move a mod's pointer between
   folders) and the build list (a `*` marks a mod with saved data, and APPLY & RESTART reboots into a
-  changed build, keeping the working project), as in elekloader's `mods/drive-loader-a4mk2/PAGE.md`.
+  changed build, keeping the working project; a save keeps CHECKING n MODS up until it ends, then asks RESTART TO APPLY? when the saved build differs from the running one), as in elekloader's `mods/drive-loader-a4mk2/PAGE.md`.
 - **Projects keep their mods.** Each project slot keeps its mod list and its own +Drive storage layout
   (`/mods/.projects`). Loading a project whose mods or layout aren't the running ones asks LOAD
   PROJECT MODS (or LOAD PROJECT MOD DATA) AND RESTART? in stock's confirm window: YES makes them live
