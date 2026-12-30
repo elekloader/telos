@@ -2,8 +2,8 @@
 
 Mods kept on the Analog Rytm MKII itself, for OS 1.74 with elekloader's core-ar2 0.29 or newer. Version
 0.8, in TELOS 0.8 (release file `telos-0.8-ar2-1.74.elemod`), with the Drive Loader 0.30 vendored. TELOS
-0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.8 has
-not yet run on a unit under TELOS's name.
+0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.8 ran on
+one on 2026-12-30, updated from 0.4.1, and a mod kept its saved data.
 
 TELOS on the Rytm is elekloader's Drive Loader (`mods/drive-loader-ar2`, in
 [`vendor/drive-loader-ar2`](../vendor/drive-loader-ar2/README.md)) under TELOS's name. Only the
