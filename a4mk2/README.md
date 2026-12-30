@@ -1,7 +1,7 @@
 # TELOS (Analog Four MKII)
 
 Mods kept on the Analog Four MKII itself, for OS 1.56 with elekloader's core-a4mk2 0.15 or newer. Version
-0.8, in TELOS 0.8 (release file `telos-0.8-a4mk2-1.56.elemod`), with the Drive Loader 0.15 vendored. TELOS
+0.8, in TELOS 0.8 (release file `telos-0.8-a4mk2-1.56.elemod`), with the Drive Loader 0.16 vendored. TELOS
 0.4 (the Drive Loader 0.3) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.8 has
 not yet run on a unit under TELOS's name.
 
@@ -42,7 +42,7 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
   mod does (the Drive Loader 0.8). So a mod with a cold blob or a machine id can be sent to TELOS
   rather than built into the OS.
 - **Moving a mod between TELOS and the build.** A mod's saved data keeps its place when the mod moves
-  from TELOS into the flashed build or back (the Drive Loader 0.13, with fixes to 0.15). A build that takes a mod in needs
+  from TELOS into the flashed build or back (the Drive Loader 0.13, with fixes to 0.16). A build that takes a mod in needs
   the unit's `.store` (and `.units`), read from the unit before the flash, and the lockfile of the build
   on the unit: elekloader's `docs/DRIVE-CARRY.md`.
 - **When.** At core-a4mk2's `ev_boot_drive`, once the +Drive is readable and before the project load.

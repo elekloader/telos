@@ -1,7 +1,7 @@
 # TELOS (Analog Rytm MKII)
 
 Mods kept on the Analog Rytm MKII itself, for OS 1.74 with elekloader's core-ar2 0.29 or newer. Version
-0.8, in TELOS 0.8 (release file `telos-0.8-ar2-1.74.elemod`), with the Drive Loader 0.28 vendored. TELOS
+0.8, in TELOS 0.8 (release file `telos-0.8-ar2-1.74.elemod`), with the Drive Loader 0.30 vendored. TELOS
 0.4 (the Drive Loader 0.15) passed elkbench's emulator gate under TELOS's name and ran on a unit; 0.8 has
 not yet run on a unit under TELOS's name.
 
@@ -44,7 +44,7 @@ and a build has TELOS or the Drive Loader, never both: same id, same claimed nam
   mod does (the Drive Loader 0.20). So a mod with a cold blob or a machine id can be sent to TELOS
   rather than built into the OS.
 - **Moving a mod between TELOS and the build.** A mod's saved data keeps its place when the mod moves
-  from TELOS into the flashed build or back (the Drive Loader 0.26, with fixes to 0.28). A build that takes a mod in needs
+  from TELOS into the flashed build or back (the Drive Loader 0.26, with fixes to 0.30). A build that takes a mod in needs
   the unit's `.store` (and `.units`), read from the unit before the flash, and the lockfile of the build
   on the unit: elekloader's `docs/DRIVE-CARRY.md`.
 - **When.** At core-ar2's `ev_boot_drive`, with the +Drive mounted and the working project loaded,
